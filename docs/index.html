@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LazerTune · fixes for osu!lazer</title>
+<meta name="description" content="Free Windows app that fixes common osu!lazer problems by changing lazer's own settings. Backs up first, undo for everything.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Direction: exact, reassuring, a bit playful. World: osu! late at night.
+   Moments: the app preview and the before/after pictures. Signature: the exact setting change in mono. */
+:root{
+  --deep:#0f0d0f; --bg:#141214; --card:#1b181b; --raised:#242024;
+  --line:rgba(239,234,238,.08); --line2:rgba(239,234,238,.14);
+  --text:#efeaee; --text2:#aaa2a8; --muted:#8a8288;
+  --accent:#ff66aa; --on-accent:#1a0a12;
+  --pos:#4cc38a; --neg:#e5484d;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--body)}
+.in{max-width:1040px;margin:0 auto;padding-inline:max(24px,env(safe-area-inset-left,0px))}
+a{color:var(--text);text-underline-offset:3px;text-decoration-color:var(--line2)}
+a:hover{text-decoration-color:var(--text2)}
+a:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
+h1,h2,h3{font-family:var(--display);font-weight:500;text-wrap:balance;margin:0}
+code,.diff{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+.hero>*,.row>div,.ask>*,.fix-head>*{min-width:0}
+html,body{overflow-x:clip}
+
+/* nav */
+.top{display:flex;align-items:center;gap:12px;height:64px}
+.logo{width:24px;height:24px}
+.word{font:500 17px var(--display)}
+.top nav{margin-left:auto;display:flex;gap:24px;font-size:14px}
+.top nav a{color:var(--text2);text-decoration:none;transition:color .15s var(--ease)}
+.top nav a:hover{color:var(--text)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;padding-block:96px 112px}
+.hero h1{font-size:56px;line-height:1.04;letter-spacing:-.03em}
+.hero p{color:var(--text2);font-size:18px;line-height:28px;max-width:36rem;margin:24px 0 32px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;height:48px;padding:0 20px;border-radius:10px;font:500 15px var(--body);text-decoration:none;transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .15s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{background:#ff7fb8}
+.btn.light{background:var(--text);color:var(--bg)}
+.btn.light:hover{background:#fff}
+.btn.secondary{background:var(--raised);border:1px solid var(--line2);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.btn.secondary:hover{border-color:rgba(239,234,238,.24)}
+.facts{margin-top:20px;font-size:13px;color:var(--muted)}
+
+/* app preview (moment) */
+.win{background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:8px}
+.win-bar{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px;font-size:12px;color:var(--muted)}
+.win-bar svg{width:14px;height:14px}
+.row{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start;padding:12px;border-radius:8px}
+.row+.row{margin-top:4px}
+.row.on{background:var(--raised);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.tog{width:36px;height:20px;border-radius:10px;background:#3a333a;position:relative;margin-top:2px}
+.tog::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:7px;background:#b9b0b6}
+.row.on .tog{background:var(--accent)}
+.row.on .tog::after{left:19px;background:#fff}
+.row b{display:block;font-weight:500;font-size:14px}
+.row .diff{color:var(--muted)}
+.win-foot{display:flex;justify-content:space-between;align-items:center;padding:12px 12px 8px;font-size:12px;color:var(--muted)}
+.win-foot span:last-child{background:var(--accent);color:var(--on-accent);font:500 13px var(--body);height:32px;line-height:32px;padding:0 16px;border-radius:8px}
+
+/* sections */
+section{padding-block:96px}
+section+section{border-top:1px solid var(--line)}
+.kicker{font-size:13px;color:var(--muted);margin-bottom:12px}
+h2{font-size:36px;line-height:1.15;letter-spacing:-.01em;margin-bottom:12px}
+.lead{color:var(--text2);max-width:36rem;margin:0}
+
+/* before / after */
+.fixes{display:grid;gap:16px;margin-top:40px}
+.fix{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.fix-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:16px}
+.fix-head h3{font-size:20px;line-height:1.3}
+.fix-head .diff{color:var(--text2)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.side{background:var(--deep);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.lab{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)}
+.lab::before{content:"";width:8px;height:8px;border-radius:4px;background:var(--neg)}
+.after .lab::before{background:var(--pos)}
+.side svg{display:block;width:100%;height:auto;margin-top:12px}
+.side p{margin:12px 0 0;font-size:14px;color:var(--text2)}
+.more{margin-top:32px;color:var(--text2);max-width:40rem}
+
+/* beta */
+.betagrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:40px}
+.bcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}
+.bcard .state{font:12px var(--mono);color:var(--muted)}
+.bcard h3{font-size:17px;margin:8px 0 4px}
+.bcard p{margin:0;color:var(--text2);font-size:14px}
+.ask{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;margin-top:24px;padding:24px;border-radius:16px;background:var(--raised);border:1px solid var(--line2)}
+.ask p{margin:0;color:var(--text2)}
+.ask b{color:var(--text);font-weight:500}
+
+/* safety */
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:40px}
+.trust div{border-top:1px solid var(--line2);padding-top:16px}
+.trust h3{font-size:16px;margin-bottom:8px}
+.trust p{margin:0;color:var(--text2);font-size:14px}
+.fine{margin-top:32px;font-size:13px;color:var(--muted)}
+
+/* download */
+.steps{counter-reset:n;display:grid;gap:20px;padding:0;margin:40px 0 0;list-style:none;max-width:720px}
+.steps li{display:grid;grid-template-columns:32px 1fr;gap:8px}
+.steps li::before{counter-increment:n;content:counter(n);font:500 14px/24px var(--mono);color:var(--muted)}
+.steps code{background:var(--raised);padding:2px 6px;border-radius:4px}
+pre{background:var(--deep);border:1px solid var(--line);border-radius:8px;padding:12px 16px;overflow-x:auto;font:12px/20px var(--mono);margin:12px 0 0;color:var(--text)}
+
+/* maker */
+.who dl{display:grid;grid-template-columns:96px 1fr;gap:8px 16px;margin:32px 0 0;max-width:520px;font-size:15px}
+.who dt{color:var(--muted)}
+.who dd{margin:0;word-break:break-word}
+
+footer{padding-block:32px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;padding-block:48px 64px}
+  .hero h1{font-size:40px}
+  .trust{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .top nav{display:none}
+  section{padding-block:64px}
+}
+@media (max-width:600px){
+  .pair,.betagrid,.trust,.ask{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="in">
+  <header class="top">
+    <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#ff66aa" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="#ff66aa"/></svg>
+    <span class="word">LazerTune</span>
+    <nav><a href="#fixes">What it fixes</a><a href="#beta">Beta</a><a href="#safe">Is it safe</a><a href="#get">Download</a></nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>osu!lazer acting up? Pick the problem, press Apply</h1>
+      <p>A free Windows app for the usual lazer annoyances: stutter, laptops using the weak graphics chip, a black screen at launch, no sound after switching headphones. It only changes lazer's own settings, and every change can be undone.</p>
+      <div class="ctas">
+        <a class="btn primary" href="https://github.com/merab3/lazertune/releases/latest">Download for Windows</a>
+        <a class="btn secondary" href="https://github.com/merab3/lazertune">Read the source</a>
+      </div>
+      <div class="facts">Free · No install · Backs up first · Doesn't touch the game</div>
+    </div>
+
+    <div class="win" aria-label="Preview of the LazerTune window">
+      <div class="win-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#ff66aa" stroke-width="2.5"/><circle cx="12" cy="12" r="4.5" fill="#ff66aa"/></svg>LazerTune · Quick fixes</div>
+      <div class="row on"><span class="tog"></span><div><b>Fewer stutters</b><span class="diff">FrameSync  Limit2x → Limit4x</span></div></div>
+      <div class="row on"><span class="tog"></span><div><b>Use your strong graphics card</b><span class="diff">osu!.exe  Default → High performance</span></div></div>
+      <div class="row"><span class="tog"></span><div><b>True fullscreen</b><span class="diff">WindowMode  Borderless → Fullscreen</span></div></div>
+      <div class="row"><span class="tog"></span><div><b>Hold to pause</b><span class="diff">AlwaysRequireHoldingForPause  False → True</span></div></div>
+      <div class="win-foot"><span>2 changes · backup first</span><span>Apply</span></div>
+    </div>
+  </div>
+</div>
+
+<section id="fixes">
+<div class="in">
+  <div class="kicker">Before and after</div>
+  <h2>What it fixes</h2>
+  <p class="lead">Every fix is a switch. Here's what four of them change. The pictures are drawings that show the idea, not measurements from your PC, and results depend on your hardware.</p>
+
+  <div class="fixes">
+    <div class="fix">
+      <div class="fix-head"><h3>Fewer stutters, steadier timing</h3><span class="diff">framework.ini · FrameSync  Limit2x → Limit4x</span></div>
+      <div class="pair">
+        <div class="side before"><span class="lab">Before</span>
+          <svg viewBox="0 0 300 80" role="img" aria-label="Frame times with occasional tall spikes"><line x1="0" y1="64" x2="300" y2="64" stroke="rgba(239,234,238,.08)"/>
+            <polyline fill="none" stroke="#e5484d" stroke-width="1.5" stroke-linejoin="round" points="0,56 15,54 30,57 45,55 60,16 75,56 90,54 105,58 120,55 135,52 150,12 165,56 180,54 195,57 210,55 225,24 240,55 255,56 270,54 285,57 300,55"/></svg>
+          <p>lazer's normal limit is 2x your refresh rate. On some PCs that shows up as random hitches mid-map.</p></div>
+        <div class="side after"><span class="lab">After</span>
+          <svg viewBox="0 0 300 80" role="img" aria-label="Flatter, steadier frame times"><line x1="0" y1="64" x2="300" y2="64" stroke="rgba(239,234,238,.08)"/>
+            <polyline fill="none" stroke="#4cc38a" stroke-width="1.5" stroke-linejoin="round" points="0,58 15,57 30,58 45,57 60,56 75,58 90,57 105,58 120,57 135,56 150,55 165,57 180,58 195,57 210,58 225,56 240,57 255,58 270,57 285,58 300,57"/></svg>
+          <p>The limit goes up to 4x your refresh rate, so frames arrive more often and more evenly. Switching it off puts it back to 2x.</p></div>
+      </div>
+    </div>
+
+    <div class="fix">
+      <div class="fix-head"><h3>Laptop running osu! on the weak graphics chip</h3><span class="diff">Windows graphics · osu!.exe  Default → High performance</span></div>
+      <div class="pair">
+        <div class="side before"><span class="lab">Before</span>
+          <svg viewBox="0 0 300 80" role="img" aria-label="osu! assigned to the built-in graphics"><g font-family="Inter,sans-serif" font-size="12" text-anchor="middle">
+            <rect x="8" y="16" width="128" height="48" rx="8" fill="#242024" stroke="#e5484d"/><text x="72" y="37" fill="#efeaee">Built-in GPU</text><text x="72" y="53" fill="#e5484d" font-size="11">osu! runs here</text>
+            <rect x="164" y="16" width="128" height="48" rx="8" fill="#1b181b" stroke="rgba(239,234,238,.14)"/><text x="228" y="44" fill="#8a8288">Gaming GPU, idle</text></g></svg>
+          <p>Windows often runs games on the built-in chip to save battery, so lazer runs slowly on a good laptop.</p></div>
+        <div class="side after"><span class="lab">After</span>
+          <svg viewBox="0 0 300 80" role="img" aria-label="osu! assigned to the dedicated graphics"><g font-family="Inter,sans-serif" font-size="12" text-anchor="middle">
+            <rect x="8" y="16" width="128" height="48" rx="8" fill="#1b181b" stroke="rgba(239,234,238,.14)"/><text x="72" y="44" fill="#8a8288">Built-in GPU</text>
+            <rect x="164" y="16" width="128" height="48" rx="8" fill="#242024" stroke="#4cc38a"/><text x="228" y="37" fill="#efeaee">Gaming GPU</text><text x="228" y="53" fill="#4cc38a" font-size="11">osu! runs here</text></g></svg>
+          <p>LazerTune sets Windows' own "High performance" option for osu!.exe, the same one under Settings → Display → Graphics.</p></div>
+      </div>
+    </div>
+
+    <div class="fix">
+      <div class="fix-head"><h3>Less delay between you and the screen</h3><span class="diff">framework.ini · WindowMode  Borderless → Fullscreen</span></div>
+      <div class="pair">
+        <div class="side before"><span class="lab">Before</span>
+          <svg viewBox="0 0 300 80" role="img" aria-label="The picture passes through the Windows desktop"><g font-family="Inter,sans-serif" font-size="12" fill="#efeaee" text-anchor="middle">
+            <rect x="4" y="24" width="72" height="32" rx="8" fill="#242024"/><text x="40" y="44">Game</text>
+            <rect x="100" y="24" width="112" height="32" rx="8" fill="#242024" stroke="#e5484d"/><text x="156" y="44">Windows desktop</text>
+            <rect x="236" y="24" width="60" height="32" rx="8" fill="#242024"/><text x="266" y="44">Screen</text></g>
+            <path d="M76 40h24M212 40h24" stroke="#e5484d" stroke-width="1.5"/></svg>
+          <p>In borderless mode the picture goes through the Windows desktop first, which can add a little delay.</p></div>
+        <div class="side after"><span class="lab">After</span>
+          <svg viewBox="0 0 300 80" role="img" aria-label="The picture goes straight to the screen"><g font-family="Inter,sans-serif" font-size="12" fill="#efeaee" text-anchor="middle">
+            <rect x="4" y="24" width="72" height="32" rx="8" fill="#242024"/><text x="40" y="44">Game</text>
+            <rect x="236" y="24" width="60" height="32" rx="8" fill="#242024" stroke="#4cc38a"/><text x="266" y="44">Screen</text></g>
+            <path d="M76 40h160" stroke="#4cc38a" stroke-width="1.5"/></svg>
+          <p>True fullscreen gives the game the screen directly. The catch is slower alt-tab, which is why it's a switch.</p></div>
+      </div>
+    </div>
+
+    <div class="fix">
+      <div class="fix-head"><h3>No sound after switching headphones</h3><span class="diff">Reset sound · follow the Windows output</span></div>
+      <div class="pair">
+        <div class="side before"><span class="lab">Before</span>
+          <svg viewBox="0 0 300 80" role="img" aria-label="Game audio stuck on the old speakers"><g font-family="Inter,sans-serif" font-size="12" text-anchor="middle">
+            <rect x="8" y="20" width="96" height="40" rx="8" fill="#242024"/><text x="56" y="44" fill="#efeaee">osu!lazer</text>
+            <rect x="196" y="4" width="100" height="32" rx="8" fill="#242024" stroke="#e5484d"/><text x="246" y="24" fill="#e5484d">Old speakers</text>
+            <rect x="196" y="44" width="100" height="32" rx="8" fill="#1b181b" stroke="rgba(239,234,238,.14)"/><text x="246" y="64" fill="#8a8288">Headphones</text></g>
+            <path d="M104 36 L196 20" stroke="#e5484d" stroke-width="1.5"/></svg>
+          <p>You plug in headphones and the game goes quiet, or keeps playing through the old speakers.</p></div>
+        <div class="side after"><span class="lab">After</span>
+          <svg viewBox="0 0 300 80" role="img" aria-label="Game audio follows Windows to the headphones"><g font-family="Inter,sans-serif" font-size="12" text-anchor="middle">
+            <rect x="8" y="20" width="96" height="40" rx="8" fill="#242024"/><text x="56" y="44" fill="#efeaee">osu!lazer</text>
+            <rect x="196" y="4" width="100" height="32" rx="8" fill="#1b181b" stroke="rgba(239,234,238,.14)"/><text x="246" y="24" fill="#8a8288">Old speakers</text>
+            <rect x="196" y="44" width="100" height="32" rx="8" fill="#242024" stroke="#4cc38a"/><text x="246" y="64" fill="#4cc38a">Headphones</text></g>
+            <path d="M104 44 L196 60" stroke="#4cc38a" stroke-width="1.5"/></svg>
+          <p>One button sets lazer to follow whatever sound output Windows is using.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="more">Also in the app: a fix for a black screen at launch, DirectX 11 mode, safer background videos, hold to pause, a scroll-wheel lock, staying open on a second monitor and no lag while streaming. Plus a check-up, presets, imports and backups.</p>
+</div>
+</section>
+
+<section id="beta">
+<div class="in">
+  <div class="kicker">Work in progress</div>
+  <h2>Beta features that need testers</h2>
+  <p class="lead">These work on my PC but need more setups. Tablets vary a lot between brands and drivers, so if you try one, tell me how it went, good or bad.</p>
+  <div class="betagrid">
+    <div class="bcard"><span class="state">Beta · Renderer  Automatic → OpenGL</span><h3>Smoother tablet cursor</h3><p>Some tablet players say OpenGL feels smoother than DirectX 11. It doesn't help everyone, so it's one click to undo.</p></div>
+    <div class="bcard"><span class="state">Beta · check only, changes nothing</span><h3>Tablet driver check</h3><p>Spots two tablet drivers running at once, like OpenTabletDriver next to Wacom, which makes the cursor jumpy or laggy.</p></div>
+    <div class="bcard"><span class="state">Beta · MapAbsoluteInputToWindow  False → True</span><h3>Map tablet to the game window</h3><p>Maps your tablet area to the game window instead of the whole screen. Handy if you play windowed.</p></div>
+    <div class="bcard"><span class="state">Experimental · AudioUseExperimentalWasapi  False → True</span><h3>Lower sound delay</h3><p>Uses Windows' low-latency sound mode. The osu! team marks it experimental, so switch it off if you hear crackles.</p></div>
+  </div>
+  <div class="ask">
+    <p><b>It's okay to be suspicious.</b> If a random .ps1 file looks like a virus to you, that's a healthy instinct. Open it in Notepad and read it first, it's one plain text file with no internet code. Or wait until other people have tried it. If you do test it, your feedback would help a lot: your PC and tablet, what you switched on, and what happened.</p>
+    <a class="btn light" href="https://github.com/merab3/lazertune/issues/new">Tell me how it went</a>
+  </div>
+</div>
+</section>
+
+<section id="safe">
+<div class="in">
+  <div class="kicker">Is it safe</div>
+  <h2>What LazerTune will never do</h2>
+  <p class="lead">Fair question for any tool. These are the rules it's built on, and the code is there for anyone to check.</p>
+  <div class="trust">
+    <div><h3>Touch the game</h3><p>No patching, no injecting, nothing in the install folder. It only edits lazer's own settings files, framework.ini and game.ini.</p></div>
+    <div><h3>Play for you</h3><p>Every change is a setting you could switch yourself in lazer or in Windows. LazerTune just finds it for you.</p></div>
+    <div><h3>Write without a backup</h3><p>It saves a copy before every change and won't write anything while lazer is running.</p></div>
+    <div><h3>Lock you in</h3><p>Every change is listed in History with an Undo button. Turn everything off puts it all back.</p></div>
+  </div>
+  <p class="fine">LazerTune is a community project. It is not made or endorsed by ppy or osu!.</p>
+</div>
+</section>
+
+<section id="get">
+<div class="in">
+  <div class="kicker">Get it</div>
+  <h2>Download and run</h2>
+  <ol class="steps">
+    <li><span>Download <b>LazerTune.ps1</b> from the <a href="https://github.com/merab3/lazertune/releases/latest">latest release</a>.</span></li>
+    <li><span>Optional: check the file. In PowerShell run <code>Get-FileHash .\LazerTune.ps1</code> and compare it with the SHA-256 in the release notes.</span></li>
+    <li><span>Press Win+R, paste this and press Enter.<pre>powershell -NoProfile -ExecutionPolicy Bypass -File "%USERPROFILE%\Downloads\LazerTune.ps1"</pre></span></li>
+  </ol>
+  <p class="fine">Windows 10 and 11, nothing else to install. Built for osu!lazer 2026.1117.</p>
+</div>
+</section>
+
+<section id="who" class="who">
+<div class="in">
+  <div class="kicker">Who made this</div>
+  <h2>A real person you can reach</h2>
+  <dl>
+    <dt>osu!</dt><dd><a href="https://osu.ppy.sh/users/38899686">manlets unite</a></dd>
+    <dt>From</dt><dd>Tbilisi, Georgia</dd>
+    <dt>Email</dt><dd>ventibussy30005@gmail.com</dd>
+    <dt>Code</dt><dd><a href="https://github.com/merab3/lazertune">github.com/merab3/lazertune</a></dd>
+  </dl>
+</div>
+</section>
+
+<footer><div class="in">LazerTune · free and open source · not affiliated with ppy or osu!</div></footer>
+</body>
+</html>
