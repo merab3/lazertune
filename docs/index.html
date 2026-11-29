@@ -62,7 +62,10 @@ html,body{overflow-x:clip}
 .facts{margin-top:20px;font-size:13px;color:var(--muted)}
 
 /* app preview (moment) */
-.win{background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:8px}
+.win{position:relative;background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:8px}
+/* moment: one osu! hit circle resting on the window corner */
+.hit{position:absolute;top:-48px;right:-36px;width:120px;height:120px;transform:rotate(-8deg);filter:drop-shadow(0 12px 20px rgba(15,13,15,.9));pointer-events:none}
+@media (max-width:600px){.hit{width:88px;height:88px;top:-36px;right:-8px}}
 .win-bar{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px;font-size:12px;color:var(--muted)}
 .win-bar svg{width:14px;height:14px}
 .row{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start;padding:12px;border-radius:8px}
@@ -181,6 +184,24 @@ footer{padding-block:32px;color:var(--muted);font-size:13px;border-top:1px solid
     </div>
 
     <div class="win" aria-label="Preview of the LazerTune window">
+      <svg class="hit" viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <radialGradient id="hc-body" cx="38%" cy="32%" r="75%">
+            <stop offset="0" stop-color="#ff9cc9"/>
+            <stop offset=".55" stop-color="#ff66aa"/>
+            <stop offset="1" stop-color="#c23a7a"/>
+          </radialGradient>
+          <linearGradient id="hc-rim" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset="1" stop-color="#e9dfe6"/>
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" r="55" fill="none" stroke="#ff66aa" stroke-opacity=".55" stroke-width="2"/>
+        <circle cx="60" cy="60" r="33" fill="url(#hc-body)"/>
+        <circle cx="60" cy="60" r="33" fill="none" stroke="url(#hc-rim)" stroke-width="5"/>
+        <ellipse cx="52" cy="47" rx="13" ry="7" fill="#fff" fill-opacity=".18"/>
+        <text x="60" y="71" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="600" font-size="30" fill="#fff">1</text>
+      </svg>
       <div class="win-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#ff66aa" stroke-width="2.5"/><circle cx="12" cy="12" r="4.5" fill="#ff66aa"/></svg>LazerTune · Quick fixes</div>
       <div class="row on"><span class="tog"></span><div><b>Fewer stutters</b><span class="diff">FrameSync  Limit2x → Limit4x</span></div></div>
       <div class="row on"><span class="tog"></span><div><b>Use your strong graphics card</b><span class="diff">osu!.exe  Default → High performance</span></div></div>
