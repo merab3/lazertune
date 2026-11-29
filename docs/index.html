@@ -32,6 +32,16 @@ code,.diff{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
 html,body{overflow-x:clip}
 
 /* nav */
+.idbar{background:var(--deep);border-bottom:1px solid var(--line);font-size:13px;color:var(--text2)}
+.idbar .in{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;padding-block:8px}
+.idbar b{font-weight:500;color:var(--text)}
+.idbar span,.idbar>.in>a{white-space:nowrap}
+.idbar>.in>*+*::before{content:"·";margin:0 12px;color:var(--muted)}
+@media (max-width:600px){
+  .idbar .in{gap:4px 12px}
+  .idbar>.in>*+*::before{content:none}
+  .idbar span:first-child{flex-basis:100%}
+}
 .top{display:flex;align-items:center;gap:12px;height:64px}
 .logo{width:24px;height:24px}
 .word{font:500 17px var(--display)}
@@ -164,6 +174,15 @@ footer{padding-block:32px;color:var(--muted);font-size:13px;border-top:1px solid
 </style>
 </head>
 <body>
+<div class="idbar">
+  <div class="in">
+    <span>Made by <b>Merab Samkharashvili</b></span>
+    <span>Tbilisi, Georgia</span>
+    <a href="mailto:ventibussy30005@gmail.com">ventibussy30005@gmail.com</a>
+    <span>osu! <a href="https://osu.ppy.sh/users/38899686">manlets unite</a></span>
+    <span>GitHub <a href="https://github.com/merab3">merab3</a></span>
+  </div>
+</div>
 <div class="in">
   <header class="top">
     <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#ff66aa" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="#ff66aa"/></svg>
@@ -348,9 +367,10 @@ footer{padding-block:32px;color:var(--muted);font-size:13px;border-top:1px solid
   <div class="kicker">Who made this</div>
   <h2>A real person you can reach</h2>
   <dl>
+    <dt>Name</dt><dd>Merab Samkharashvili</dd>
     <dt>osu!</dt><dd><a href="https://osu.ppy.sh/users/38899686">manlets unite</a></dd>
     <dt>From</dt><dd>Tbilisi, Georgia</dd>
-    <dt>Email</dt><dd>ventibussy30005@gmail.com</dd>
+    <dt>Email</dt><dd><a href="mailto:ventibussy30005@gmail.com">ventibussy30005@gmail.com</a></dd>
     <dt>Code</dt><dd><a href="https://github.com/merab3/lazertune">github.com/merab3/lazertune</a></dd>
   </dl>
 </div>
